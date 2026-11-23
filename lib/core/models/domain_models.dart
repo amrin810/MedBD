@@ -1,4 +1,5 @@
 // lib/core/models/domain_models.dart
+import 'dart:typed_data';
 
 enum UserRole { patient, doctor, admin }
 enum AppointmentStatus { booked, inProgress, completed, cancelled }
@@ -195,6 +196,10 @@ class ChatMessageModel {
   final List<DoctorModel> recommendedDoctors;
   final String? suggestedSpecialization;
   final List<String> suggestedQuestions;
+  final Uint8List? imageBytes;
+  final String? imageName;
+  final String? detectedCategory;
+  final String? imageAnalysisSummary;
 
   const ChatMessageModel({
     required this.id,
@@ -206,5 +211,9 @@ class ChatMessageModel {
     this.recommendedDoctors = const [],
     this.suggestedSpecialization,
     this.suggestedQuestions = const [],
+    this.imageBytes,
+    this.imageName,
+    this.detectedCategory,
+    this.imageAnalysisSummary,
   });
 }

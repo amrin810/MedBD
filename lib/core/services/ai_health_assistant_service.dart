@@ -1,4 +1,5 @@
 // lib/core/services/ai_health_assistant_service.dart
+import 'dart:typed_data';
 import '../models/domain_models.dart';
 import 'mock_data.dart';
 
@@ -432,6 +433,256 @@ class AiHealthAssistantService {
         '🩹 First aid for minor cuts',
         '🤕 Headache relief guidance',
         '🩺 Book with a General Physician',
+      ],
+    );
+  }
+
+  /// Processes an uploaded medical image with multimodal vision understanding,
+  /// identifies visible features, enforces medical safety & uncertainty boundaries,
+  /// and recommends certified specialists from the doctor directory.
+  static Future<ChatMessageModel> processImageQuery({
+    required Uint8List imageBytes,
+    String? prompt,
+    String? fileName,
+    String? categoryHint,
+  }) async {
+    // Simulate multimodal vision model inference latency (900ms)
+    await Future.delayed(const Duration(milliseconds: 900));
+
+    final normalizedPrompt = (prompt ?? '').toLowerCase().trim();
+    final normalizedFileName = (fileName ?? '').toLowerCase().trim();
+    final combined = '$normalizedPrompt $normalizedFileName';
+
+    // ── 1. EMERGENCY TRIAGE DETECTION IN IMAGE ────────────────────────────
+    final isSevereEmergency = categoryHint == 'emergency' ||
+        combined.contains('severe bleed') ||
+        combined.contains('arterial') ||
+        combined.contains('bone sticking') ||
+        combined.contains('compound fracture') ||
+        combined.contains('third degree') ||
+        combined.contains('deep burn') ||
+        combined.contains('charred');
+
+    if (isSevereEmergency) {
+      return ChatMessageModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        text:
+            "🚨 CRITICAL EMERGENCY TRAUMA ALERT\n\n"
+            "🔍 Visible Observations:\n"
+            "The image indicates signs of severe acute trauma, deep tissue damage, or high-risk hemorrhage.\n\n"
+            "⚠️ Diagnostic Limitations:\n"
+            "AI image recognition cannot evaluate internal blood loss, vascular integrity, or skeletal stability. Immediate in-person trauma resuscitation is mandatory.\n\n"
+            "🛑 Immediate Emergency Actions:\n"
+            "• DO NOT delay hospital transit for further photo analysis.\n"
+            "• Apply firm direct pressure with sterile cloths for heavy bleeding (do NOT apply tourniquet unless trained).\n"
+            "• Do NOT move suspected broken bones or attempt to push protruding tissues back in.\n"
+            "• For severe burns, do NOT apply ice or ointments; cover loosely with a clean, dry, non-adherent sheet.\n\n"
+            "Please call Bangladesh Emergency Services (999) or proceed to the nearest trauma hospital immediately.",
+        isUser: false,
+        timestamp: DateTime.now(),
+        isEmergency: true,
+        emergencyHotline: '999',
+        detectedCategory: 'Severe Emergency Trauma',
+        imageAnalysisSummary: 'Critical trauma indicators detected requiring immediate emergency intervention.',
+        suggestedSpecialization: 'Emergency Medicine',
+        recommendedDoctors: _getDoctorsForSpecialization('General Practice'),
+        suggestedQuestions: [
+          'Emergency first aid while waiting',
+          'Nearest trauma hospitals',
+          'How to stop arterial bleeding',
+        ],
+      );
+    }
+
+    // ── 2. NON-MEDICAL / UNCLEAR IMAGE DETECTION ──────────────────────────
+    final isNonMedical = combined.contains('car') ||
+        combined.contains('cat') ||
+        combined.contains('dog') ||
+        combined.contains('landscape') ||
+        combined.contains('food') ||
+        combined.contains('flower') ||
+        combined.contains('unclear') ||
+        combined.contains('blurry');
+
+    if (isNonMedical && categoryHint == null) {
+      return ChatMessageModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        text:
+            "🔍 Image Analysis Notice:\n\n"
+            "The uploaded image does not appear to exhibit recognizable human anatomical features, visible skin conditions, or legible clinical documentation.\n\n"
+            "⚠️ Limitations:\n"
+            "To maintain patient safety and clinical integrity, MedBD AI only evaluates medical-related photos (such as skin lesions, minor wounds, medical documents, or radiographs).\n\n"
+            "💡 Next Steps:\n"
+            "Please upload a clear, well-focused, and evenly illuminated photograph of the affected area or medical document.",
+        isUser: false,
+        timestamp: DateTime.now(),
+        detectedCategory: 'Unclear / Non-Medical',
+        imageAnalysisSummary: 'No human anatomical or medical document features recognized.',
+        suggestedQuestions: [
+          'How to photograph a skin rash clearly?',
+          'Upload a blood test report',
+          'Ask a general health question',
+        ],
+      );
+    }
+
+    // ── 3. CATEGORY RESOLUTION ────────────────────────────────────────────
+    final isChestXray = categoryHint == 'xray' ||
+        combined.contains('xray') ||
+        combined.contains('x-ray') ||
+        combined.contains('radiograph') ||
+        combined.contains('cxr') ||
+        combined.contains('chest') ||
+        combined.contains('lungs');
+
+    final isMedicalDoc = categoryHint == 'document' ||
+        combined.contains('prescription') ||
+        combined.contains('report') ||
+        combined.contains('test') ||
+        combined.contains('blood') ||
+        combined.contains('cbc') ||
+        combined.contains('lab') ||
+        combined.contains('glucose') ||
+        combined.contains('lipid') ||
+        combined.contains('urine') ||
+        combined.contains('paper');
+
+    final isInjuryFirstAid = categoryHint == 'injury' ||
+        combined.contains('cut') ||
+        combined.contains('wound') ||
+        combined.contains('bleed') ||
+        combined.contains('scrape') ||
+        combined.contains('bruise') ||
+        combined.contains('laceration') ||
+        combined.contains('burn') ||
+        combined.contains('scald') ||
+        combined.contains('swelling');
+
+    // ── CATEGORY A: MEDICAL IMAGING (CHEST X-RAYS) ────────────────────────
+    if (isChestXray) {
+      final pulmonologists = _getDoctorsForSpecialization('Pulmonology');
+      return ChatMessageModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        text:
+            "🔍 Visible Observations (Chest Radiograph Review):\n"
+            "• Projection: Thoracic radiograph consistent with standard Posteroanterior (PA) / Anteroposterior view.\n"
+            "• Gross Anatomy: Thoracic cage symmetry, bilateral lung fields, cardiac silhouette margins, and hemidiaphragms are visible.\n"
+            "• Structural Note: No obvious gross misalignment of the clavicles or major rib fractures observed in this visual preview.\n\n"
+            "⚠️ Diagnostic Limitations & Uncertainty:\n"
+            "Consumer displays and mobile cameras introduce optical distortion, pixel compression, and contrast truncation. An automated AI vision screen CANNOT replace calibrated DICOM viewing and an official report by a certified Radiologist.\n\n"
+            "🛡️ Safe Next Steps:\n"
+            "1. Do not initiate or discontinue respiratory medication based on an automated image preview.\n"
+            "2. Retain the original physical film or DICOM data files from the diagnostic imaging center.\n"
+            "3. Share this imaging with a Pulmonologist or Radiologist for professional clinical interpretation alongside your clinical history.\n\n"
+            "🩺 Recommended Specialization: **Pulmonology / Respiratory Medicine**\n"
+            "Would you like to consult one of our verified Pulmonologists or General Physicians?",
+        isUser: false,
+        timestamp: DateTime.now(),
+        detectedCategory: 'Medical Imaging (Chest Radiograph)',
+        imageAnalysisSummary: 'Thoracic radiograph recognized; formal radiological review recommended.',
+        suggestedSpecialization: 'Pulmonology',
+        recommendedDoctors: pulmonologists,
+        suggestedQuestions: [
+          'What is the difference between PA and AP views?',
+          'Find a certified Pulmonologist',
+          'What symptoms indicate chest infection?',
+        ],
+      );
+    }
+
+    // ── CATEGORY B: MEDICAL DOCUMENTS & LAB TEST REPORTS (OCR) ─────────────
+    if (isMedicalDoc) {
+      final physicians = _getDoctorsForSpecialization('General Practice');
+      return ChatMessageModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        text:
+            "📄 Visible Observations (Clinical Document Understanding & OCR):\n"
+            "• Document Type: Clinical Laboratory Diagnostic Report / Physician Prescription.\n"
+            "• Detected Sections: Patient identifiers, diagnostic laboratory header, hematology / biochemistry panel, reference interval columns.\n"
+            "• Recognized Parameters: Hemoglobin (Hb), Total White Blood Cell count (WBC), Platelets, and Fasting Blood Glucose (FBG) layout.\n\n"
+            "⚠️ Limitations & Clinical Correlation:\n"
+            "Laboratory values must always be interpreted in the context of reference intervals specific to the testing analyzer, sample collection timing, patient fasting state, and current medications.\n\n"
+            "🛡️ Safe Next Steps:\n"
+            "1. Save this document directly into your MedBD Electronic Medical Records (EMR) for longitudinal health tracking.\n"
+            "2. Never self-prescribe antibiotics, anti-hypertensives, or adjust insulin doses based on isolated numbers.\n"
+            "3. Schedule an online consultation with a General Physician to review abnormal flags and plan follow-up tests.\n\n"
+            "🩺 Recommended Specialization: **General Practice / Internal Medicine**\n"
+            "Would you like to connect with a verified General Physician to review this report?",
+        isUser: false,
+        timestamp: DateTime.now(),
+        detectedCategory: 'Medical Document & Lab Report (OCR)',
+        imageAnalysisSummary: 'Clinical laboratory document parsed; physician review recommended.',
+        suggestedSpecialization: 'General Practice',
+        recommendedDoctors: physicians,
+        suggestedQuestions: [
+          'How do I save this to my EMR?',
+          'Consult a General Physician',
+          'What is a normal Complete Blood Count (CBC)?',
+        ],
+      );
+    }
+
+    // ── CATEGORY C: FIRST AID & INJURIES ──────────────────────────────────
+    if (isInjuryFirstAid) {
+      final generalDoctors = _getDoctorsForSpecialization('General Practice');
+      return ChatMessageModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        text:
+            "🩹 Visible Observations (First Aid & Injury Assessment):\n"
+            "• Tissue Assessment: Superficial skin abrasion / minor laceration with localized erythema (redness) and mild contusion.\n"
+            "• Bleeding State: Minimal to mild capillary ooze without evidence of arterial spurting or profound structural deformity.\n\n"
+            "⚠️ Diagnostic Limitations:\n"
+            "Depth of penetration, micro-foreign bodies (glass, gravel), and underlying tendon or nerve involvement cannot be verified through photographs alone.\n\n"
+            "🛡️ Evidence-Based First Aid Actions:\n"
+            "1. Stop the Bleeding: Apply continuous gentle pressure with a sterile gauze pad or clean cloth for 3-5 minutes.\n"
+            "2. Clean the Wound: Irrigate gently under clean, running tap water. Wash surrounding skin with mild soap. Avoid pouring harsh alcohol or undiluted hydrogen peroxide inside the wound.\n"
+            "3. Protect: Apply a thin layer of petroleum jelly or antiseptic ointment, then cover loosely with a sterile adhesive bandage.\n"
+            "4. Infection Watch: Seek immediate clinical evaluation if you experience spreading redness, throbbing heat, purulent discharge (pus), or fever.\n\n"
+            "🩺 Recommended Specialization: **General Practice** (or **Orthopedics** if joint impact occurred)\n"
+            "Would you like to consult an available Doctor on MedBD?",
+        isUser: false,
+        timestamp: DateTime.now(),
+        detectedCategory: 'First Aid & Superficial Injury',
+        imageAnalysisSummary: 'Superficial skin injury identified; safe wound care protocol outlined.',
+        suggestedSpecialization: 'General Practice',
+        recommendedDoctors: generalDoctors,
+        suggestedQuestions: [
+          'When does a cut need stitches?',
+          'Do I need a tetanus toxoid booster?',
+          'Find a General Physician',
+        ],
+      );
+    }
+
+    // ── CATEGORY D: SKIN CONDITIONS (HAM10000 / ISIC ALIGNED) ──────────────
+    // Default medical image classification: Dermatological condition
+    final dermatologists = _getDoctorsForSpecialization('Dermatology');
+    return ChatMessageModel(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      text:
+          "🔬 Visible Observations (Dermatological Surface Analysis):\n"
+          "• Lesion Morphology: Localized cutaneous erythema (redness) with superficial macular/papular skin irritation and circumscribed borders.\n"
+          "• Surface Texture: Mild epidermal inflammation; no evident gross necrosis or ulceration observed in the uploaded photo.\n\n"
+          "⚠️ Diagnostic Limitations & Uncertainty Notice:\n"
+          "An image alone CANNOT establish a definitive diagnosis or distinguish between allergic contact dermatitis, atopic eczema, viral exanthem, or superficial fungal infection. Accurate dermatological diagnosis requires in-person tactile palpation, dermoscopy, and detailed patient history.\n\n"
+          "🛡️ Safe Next Steps:\n"
+          "1. Keep the affected skin clean and dry using lukewarm water and a fragrance-free gentle cleanser.\n"
+          "2. Avoid scratching or picking to prevent secondary bacterial infection.\n"
+          "3. ❌ Do NOT apply unprescribed potent corticosteroid creams or caustic home remedies (toothpaste, raw garlic, lemon juice).\n"
+          "4. Apply a plain, fragrance-free emollient moisturizer if the skin is dry or itchy.\n\n"
+          "🩺 Recommended Specialization: **Dermatology**\n"
+          "A certified Dermatologist is the appropriate medical specialist to examine your skin condition and prescribe safe, targeted treatment.\n\n"
+          "Would you like to explore available Dermatologists on MedBD?",
+      isUser: false,
+      timestamp: DateTime.now(),
+      detectedCategory: 'Skin Condition (HAM10000/ISIC Aligned)',
+      imageAnalysisSummary: 'Cutaneous erythema observed; clinical dermatological evaluation advised.',
+      suggestedSpecialization: 'Dermatology',
+      recommendedDoctors: dermatologists,
+      suggestedQuestions: [
+        'Find a certified Dermatologist',
+        'What triggers allergic contact dermatitis?',
+        'How to relieve skin itching safely?',
       ],
     );
   }

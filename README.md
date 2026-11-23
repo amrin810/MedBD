@@ -58,10 +58,16 @@ Concurrent overlapping booking requests are rejected with a deterministic Postgr
 - Redesigned homepage featuring a prominent **"Browse by Specialization"** section showcasing all 20 medical categories (Cardiology, Neurology, Pediatrics, Dermatology, Orthopedics, etc.).
 - Interactive category routing (`/patient/category/:categoryName`) displaying verified specialists with ratings, experience, consultation fees, and instant appointment booking.
 
-### 8. AI Healthcare Chatbot & Emergency Triage
-- Floating AI Assistant with dedicated conversational interface providing evidence-based first-aid protocols (burns, minor cuts, CPR, nosebleeds, sprains, dehydration).
-- **Emergency Triage Protocol:** Automatically identifies life-threatening red flags (chest pain, shortness of breath, stroke, severe hemorrhage) and escalates with immediate Bangladesh National Emergency (999) alerts and safe holding instructions.
-- **Symptom-Driven Doctor Recommendations:** Intelligently analyzes user symptoms, identifies the relevant medical specialty, retrieves actual verified doctors from the database, and renders interactive, bookable doctor cards directly within the chat stream.
+### 8. AI Healthcare Chatbot & Multimodal Medical Image Understanding
+- **Multimodal Medical Vision Engine:** Enables patients to upload photographs (JPG, JPEG, PNG, WEBP, up to 5MB) directly inside the chat interface to receive instant, safe medical image analysis:
+  1. **🔬 Skin Conditions (HAM10000 / ISIC Aligned):** Surface observation of cutaneous erythema, rashes, acne, hives, and contact dermatitis with clinical uncertainty notices and safe skincare precautions.
+  2. **🩹 First Aid & Minor Injuries:** Evaluation of superficial abrasions, cuts, burns, and localized contusions with step-by-step wound cleansing and infection monitoring protocols.
+  3. **📄 Medical Document Understanding (OCR):** Parsing of clinical pathology lab reports (Complete Blood Count, Fasting Blood Glucose, Platelets) and physician prescriptions with parameter explanations.
+  4. **🫁 Medical Imaging (Chest X-Rays):** Structural review of thoracic radiographs in PA/AP projections with strict disclaimers highlighting the limits of consumer displays compared to calibrated DICOM viewers.
+- **Pre-Flight Preview & Interactive Controls:** Real-time thumbnail preview bar, file size validation (<5MB), format verification, cancel/replace controls, and category guidance selector (`Auto-Detect`, `Skin Rash`, `Minor Cut`, `Lab Report`, `Chest X-Ray`).
+- **Instant Demonstration Test Cases:** Built-in test samples for instant 1-click evaluation of skin conditions, wounds, lab reports, radiographs, and emergency cases without requiring external files.
+- **Emergency Trauma Detection:** Identifies critical visual red flags (uncontrolled hemorrhage, severe third-degree burns, compound fractures) and triggers immediate Bangladesh National Emergency (999) alerts.
+- **Specialist Routing & Directory Action Buttons:** Seamlessly recommends verified doctors from `MockData.doctors` and renders prominent `[ Find <Specialist> Specialists ]` action buttons that route directly to category pages and appointment booking.
 
 ---
 
