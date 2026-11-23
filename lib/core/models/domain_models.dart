@@ -3,18 +3,20 @@
 enum UserRole { patient, doctor, admin }
 enum AppointmentStatus { booked, inProgress, completed, cancelled }
 enum VerificationStatus { pending, approved, rejected }
-enum RecordCategory { labReport, imaging, prescription, other }
+enum RecordCategory { labReport, imaging, prescription, dischargeSummary, other }
 
 class SpecializationModel {
   final String id;
   final String name;
   final String icon;
+  final String description;
   final int doctorCount;
 
   const SpecializationModel({
     required this.id,
     required this.name,
     required this.icon,
+    this.description = '',
     this.doctorCount = 0,
   });
 }
@@ -33,6 +35,7 @@ class DoctorModel {
   final String bio;
   final String avatarUrl;
   final VerificationStatus verificationStatus;
+  final List<String> availableDays;
 
   const DoctorModel({
     required this.id,
@@ -48,6 +51,7 @@ class DoctorModel {
     required this.bio,
     this.avatarUrl = '',
     this.verificationStatus = VerificationStatus.approved,
+    this.availableDays = const ['Sat', 'Sun', 'Mon', 'Tue', 'Wed'],
   });
 }
 
@@ -125,12 +129,39 @@ class PrescriptionModel {
   });
 }
 
+class TestParameter {
+  final String name;
+  final String value;
+  final String unit;
+  final String normalRange;
+  final bool isAbnormal;
+
+  const TestParameter({
+    required this.name,
+    required this.value,
+    required this.unit,
+    required this.normalRange,
+    this.isAbnormal = false,
+  });
+}
+
 class MedicalRecordModel {
   final String id;
   final String title;
   final RecordCategory category;
   final DateTime date;
   final String doctorName;
+  final String doctorSpecialization;
+  final String doctorHospital;
+  final String patientName;
+  final int patientAge;
+  final String patientGender;
+  final String patientBloodGroup;
+  final String medicalHistory;
+  final String diagnosis;
+  final List<String> prescriptions;
+  final List<TestParameter> testParameters;
+  final String clinicalSummary;
   final String fileUrl;
 
   const MedicalRecordModel({
@@ -139,6 +170,41 @@ class MedicalRecordModel {
     required this.category,
     required this.date,
     required this.doctorName,
+    this.doctorSpecialization = 'Clinical Medicine',
+    this.doctorHospital = 'MedBD Central Healthcare Network',
+    this.patientName = 'Rahim Chowdhury',
+    this.patientAge = 28,
+    this.patientGender = 'Male',
+    this.patientBloodGroup = 'B+',
+    this.medicalHistory = 'No known drug allergies. Seasonal allergic rhinitis.',
+    this.diagnosis = 'Normal clinical findings. Preventive monitoring.',
+    this.prescriptions = const [],
+    this.testParameters = const [],
+    this.clinicalSummary = 'Standard clinical evaluation performed.',
     this.fileUrl = '',
+  });
+}
+
+class ChatMessageModel {
+  final String id;
+  final String text;
+  final bool isUser;
+  final DateTime timestamp;
+  final bool isEmergency;
+  final String? emergencyHotline;
+  final List<DoctorModel> recommendedDoctors;
+  final String? suggestedSpecialization;
+  final List<String> suggestedQuestions;
+
+  const ChatMessageModel({
+    required this.id,
+    required this.text,
+    required this.isUser,
+    required this.timestamp,
+    this.isEmergency = false,
+    this.emergencyHotline,
+    this.recommendedDoctors = const [],
+    this.suggestedSpecialization,
+    this.suggestedQuestions = const [],
   });
 }

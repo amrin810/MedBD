@@ -14,6 +14,8 @@ class RouteConstants {
   static const String patientHome = '/patient/home';
   static const String doctorDirectory = '/patient/doctors';
   static const String doctorDetails = '/patient/doctor'; // + /:id
+  static const String specializationCategory = '/patient/category/:categoryName';
+  static const String aiHealthChatbot = '/patient/chatbot';
   static const String bookSlot = '/patient/doctor/:id/book';
   static const String bookingSuccess = '/patient/booking-success';
   static const String patientAppointments = '/patient/appointments';

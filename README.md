@@ -50,6 +50,19 @@ Concurrent overlapping booking requests are rejected with a deterministic Postgr
 - Doctor-issued structured prescription system capturing diagnosis, medication items (dosage, frequency, duration, timing), and clinical advice.
 - Direct client-side generation of standardized, printable, tamper-evident vector PDFs with doctor BMDC registration, credentials, and digital verification seal.
 
+### 6. Official Downloadable EMR Reports (PDF Engine)
+- Dedicated cross-platform PDF generation engine (`PdfGeneratorService`) enabling users to download, preview, and print clinical EMR records as official healthcare documents.
+- Includes complete patient demographic profiles, attending clinician/hospital identification, clinical summary, detailed biological investigation tables (with abnormal flag alerts), and prescribed follow-ups.
+
+### 7. Dynamic Homepage Specialization Categories
+- Redesigned homepage featuring a prominent **"Browse by Specialization"** section showcasing all 20 medical categories (Cardiology, Neurology, Pediatrics, Dermatology, Orthopedics, etc.).
+- Interactive category routing (`/patient/category/:categoryName`) displaying verified specialists with ratings, experience, consultation fees, and instant appointment booking.
+
+### 8. AI Healthcare Chatbot & Emergency Triage
+- Floating AI Assistant with dedicated conversational interface providing evidence-based first-aid protocols (burns, minor cuts, CPR, nosebleeds, sprains, dehydration).
+- **Emergency Triage Protocol:** Automatically identifies life-threatening red flags (chest pain, shortness of breath, stroke, severe hemorrhage) and escalates with immediate Bangladesh National Emergency (999) alerts and safe holding instructions.
+- **Symptom-Driven Doctor Recommendations:** Intelligently analyzes user symptoms, identifies the relevant medical specialty, retrieves actual verified doctors from the database, and renders interactive, bookable doctor cards directly within the chat stream.
+
 ---
 
 ## 🛠️ Technology Stack

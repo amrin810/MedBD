@@ -5,6 +5,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/route_constants.dart';
 import '../../../../core/models/domain_models.dart';
 import '../../../../core/services/mock_data.dart';
+import '../../../../core/services/pdf_generator_service.dart';
 import '../../../../core/widgets/shared_widgets.dart';
 
 class PatientMainShell extends StatefulWidget {
@@ -43,6 +44,14 @@ class _PatientMainShellState extends State<PatientMainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: widget.child,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push(RouteConstants.aiHealthChatbot),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 4,
+        icon: const Icon(Icons.smart_toy_outlined),
+        label: const Text('AI Health Bot', style: TextStyle(fontWeight: FontWeight.bold)),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: _onItemTapped,
@@ -67,11 +76,11 @@ class PatientDashboardScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
+        title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Welcome back 👋', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-            const Text('Rahim Chowdhury', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+            Text('Welcome back 👋', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+            Text('Rahim Chowdhury', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
           ],
         ),
         actions: [
@@ -107,7 +116,7 @@ class PatientDashboardScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
 
             // NEXT APPOINTMENT BANNER
             Container(
@@ -151,64 +160,179 @@ class PatientDashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 16),
+
+            // ── AI ASSISTANT HERO CARD ────────────────────────────────
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FDF4),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFF86EFAC)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.secondaryLight,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Center(child: Text('🤖', style: TextStyle(fontSize: 26))),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Need Quick First Aid or Doctor Advice?',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF166534)),
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Chat with AI Health Bot for instant guidance & specialist recommendation.',
+                          style: TextStyle(fontSize: 11.5, color: Color(0xFF15803D)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton.filled(
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.secondary,
+                      padding: const EdgeInsets.all(10),
+                    ),
+                    icon: const Icon(Icons.arrow_forward, size: 16, color: Colors.white),
+                    onPressed: () => context.push(RouteConstants.aiHealthChatbot),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // ── BROWSE BY SPECIALIZATION (REPLACED VERIFIED DOCTORS) ──
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Browse by Specialization',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'All ${MockData.specializations.length} medical categories available',
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+                Text(
+                  '${MockData.specializations.length} Categories',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
+                ),
+              ],
+            ),
             const SizedBox(height: 14),
 
-            // SPECIALTIES
-            SectionHeader(
-              title: 'Specializations',
-              onSeeAll: () => context.go(RouteConstants.doctorDirectory),
+            // ALL SPECIALIZATIONS DISPLAYED DIRECTLY ON HOMEPAGE
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 1.5,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+              ),
+              itemCount: MockData.specializations.length,
+              itemBuilder: (context, index) {
+                final spec = MockData.specializations[index];
+                return _buildSpecializationCard(context, spec);
+              },
             ),
-            SizedBox(
-              height: 98,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: MockData.specializations.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (context, index) {
-                  final spec = MockData.specializations[index];
-                  return InkWell(
-                    onTap: () => context.go(RouteConstants.doctorDirectory),
-                    child: Container(
-                      width: 82,
-                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(spec.icon, style: const TextStyle(fontSize: 28)),
-                          const SizedBox(height: 6),
-                          Text(
-                            spec.name,
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSpecializationCard(BuildContext context, SpecializationModel spec) {
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.border, width: 1),
+      ),
+      child: InkWell(
+        onTap: () {
+          context.push('/patient/category/${Uri.encodeComponent(spec.name)}');
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Center(
+                      child: Text(
+                        spec.icon,
+                        style: const TextStyle(fontSize: 22),
                       ),
                     ),
-                  );
-                },
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondaryLight,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      '${spec.doctorCount} Docs',
+                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.secondary),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 10),
-
-            // TOP DOCTORS
-            SectionHeader(
-              title: 'Top Verified Doctors',
-              onSeeAll: () => context.go(RouteConstants.doctorDirectory),
-            ),
-            ...MockData.doctors.take(3).map(
-              (doc) => DoctorCard(
-                doctor: doc,
-                onTap: () => context.push('/patient/doctor/${doc.id}'),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    spec.name,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    spec.description,
+                    style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -315,7 +439,7 @@ class DoctorDetailScreen extends StatelessWidget {
                   radius: 40,
                   backgroundColor: AppColors.primaryLight,
                   child: Text(
-                    doctor.name.split(' ').map((e) => e[0]).take(2).join(),
+                    doctor.name.split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join(),
                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.primary),
                   ),
                 ),
@@ -645,7 +769,9 @@ class EMRTimelineScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.upload_file),
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('File Upload: Select PDF/Image report from device')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('File Upload: Select PDF/Image report from device storage')),
+              );
             },
           ),
         ],
@@ -665,7 +791,7 @@ class EMRTimelineScreen extends StatelessWidget {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Protected by PostgreSQL Row Level Security (RLS). Only you and your authorized attending doctors can access these records.',
+                    'Protected by PostgreSQL Row Level Security (RLS). You can download and print official, certified PDF documents for each report.',
                     style: TextStyle(fontSize: 12, color: AppColors.primaryDark),
                   ),
                 ),
@@ -675,26 +801,270 @@ class EMRTimelineScreen extends StatelessWidget {
           const SizedBox(height: 16),
           ...MockData.medicalRecords.map((record) {
             return Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.secondaryLight,
-                  child: Icon(
-                    record.category == RecordCategory.labReport ? Icons.science_outlined : Icons.image_outlined,
-                    color: AppColors.secondary,
-                  ),
+              margin: const EdgeInsets.only(bottom: 14),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: AppColors.secondaryLight,
+                          radius: 22,
+                          child: Icon(
+                            record.category == RecordCategory.labReport ? Icons.science_outlined : Icons.image_outlined,
+                            color: AppColors.secondary,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                record.title,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${record.doctorName} • ${record.doctorHospital}',
+                                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade50,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.info_outline, size: 14, color: AppColors.textSecondary),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'Diagnosis: ${record.diagnosis}',
+                              style: const TextStyle(fontSize: 11.5, color: AppColors.textPrimary, fontWeight: FontWeight.w500),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                            ),
+                            icon: const Icon(Icons.visibility_outlined, size: 16),
+                            label: const Text('View Report', style: TextStyle(fontSize: 12)),
+                            onPressed: () => _showEmrDetailModal(context, record),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                            ),
+                            icon: const Icon(Icons.download_rounded, size: 16),
+                            label: const Text('Download PDF', style: TextStyle(fontSize: 12)),
+                            onPressed: () => _handlePdfDownload(context, record),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                title: Text(record.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                subtitle: Text('${record.doctorName} • 5 days ago'),
-                trailing: const Icon(Icons.visibility_outlined, color: AppColors.primary),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Viewing ${record.title} (Protected Signed URL)')));
-                },
               ),
             );
           }),
         ],
       ),
+    );
+  }
+
+  void _handlePdfDownload(BuildContext context, MedicalRecordModel record) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text('Generating official PDF for "${record.title}"...')),
+          ],
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    try {
+      await PdfGeneratorService.downloadEmrReportPdf(record);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error generating PDF report: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showEmrDetailModal(BuildContext context, MedicalRecordModel record) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.85,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          expand: false,
+          builder: (_, scrollController) {
+            return Padding(
+              padding: const EdgeInsets.all(20),
+              child: ListView(
+                controller: scrollController,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          record.title,
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                  Text('${record.doctorName} • ${record.doctorHospital}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  const Divider(height: 24),
+
+                  // PATIENT INFO
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Patient Demographic Details', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primaryDark)),
+                        const SizedBox(height: 4),
+                        Text('Name: ${record.patientName} (${record.patientAge}Y / ${record.patientGender})'),
+                        Text('Blood Group: ${record.patientBloodGroup}'),
+                        Text('Medical History: ${record.medicalHistory}'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  const Text('Clinical Findings & Diagnosis', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  const SizedBox(height: 4),
+                  Text(record.diagnosis, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+                  const SizedBox(height: 8),
+                  Text(record.clinicalSummary, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4)),
+                  const SizedBox(height: 16),
+
+                  // TEST PARAMETERS TABLE
+                  if (record.testParameters.isNotEmpty) ...[
+                    const Text('Investigation Findings', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.border),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Column(
+                        children: record.testParameters.map((param) {
+                          return Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: param.isAbnormal ? const Color(0xFFFFF3E0) : Colors.white,
+                              border: Border(bottom: BorderSide(color: AppColors.border, width: 0.5)),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(param.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                                Text(
+                                  '${param.value} ${param.unit}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: param.isAbnormal ? AppColors.accent : AppColors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
+                  // PRESCRIPTIONS
+                  if (record.prescriptions.isNotEmpty) ...[
+                    const Text('Prescribed Treatments & Advice', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    const SizedBox(height: 6),
+                    ...record.prescriptions.map((p) => Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('• ', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+                              Expanded(child: Text(p, style: const TextStyle(fontSize: 12))),
+                            ],
+                          ),
+                        )),
+                    const SizedBox(height: 20),
+                  ],
+
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      minimumSize: const Size(double.infinity, 46),
+                    ),
+                    icon: const Icon(Icons.download_rounded),
+                    label: const Text('Download Official PDF Report'),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _handlePdfDownload(context, record);
+                    },
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

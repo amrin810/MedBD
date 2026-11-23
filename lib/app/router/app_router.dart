@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/route_constants.dart';
 import '../../features/authentication/presentation/screens/auth_screens.dart';
 import '../../features/patient/presentation/screens/patient_screens.dart';
+import '../../features/patient/presentation/screens/specialization_category_screen.dart';
 import '../../features/doctor/presentation/screens/doctor_screens.dart';
 import '../../features/admin/presentation/screens/admin_screens.dart';
 import '../../features/consultations/presentation/screens/consultation_room_screen.dart';
+import '../../features/consultations/presentation/screens/ai_health_chatbot_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -49,6 +51,12 @@ final GoRouter appRouter = GoRouter(
       },
     ),
 
+    // AI HEALTHCARE CHATBOT (Fullscreen conversational interface)
+    GoRoute(
+      path: RouteConstants.aiHealthChatbot,
+      builder: (context, state) => const AiHealthChatbotScreen(),
+    ),
+
     // PATIENT SHELL
     ShellRoute(
       builder: (context, state, child) => PatientMainShell(child: child),
@@ -77,6 +85,13 @@ final GoRouter appRouter = GoRouter(
     ),
 
     // PATIENT SUB-SCREENS
+    GoRoute(
+      path: RouteConstants.specializationCategory,
+      builder: (context, state) {
+        final categoryName = state.pathParameters['categoryName'] ?? 'General Practice';
+        return SpecializationCategoryScreen(categoryName: categoryName);
+      },
+    ),
     GoRoute(
       path: '/patient/doctor/:id',
       builder: (context, state) {
